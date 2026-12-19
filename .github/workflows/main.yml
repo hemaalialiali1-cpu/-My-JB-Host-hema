@@ -1,0 +1,35 @@
+name: Extract ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository files
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          if [ ! -f ps4-jb-master(1).zip ]; then
+            echo "ZIP file not found!"
+            exit 1
+          fi
+
+          mkdir extracted
+          unzip -o ps4-jb-master(1).zip -d extracted
+          cp -a extracted/. .
+          rm -rf extracted
+
+      - name: Upload extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract PS4 project"
+          git push
